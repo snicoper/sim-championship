@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -7,6 +8,7 @@ import { ActivatedRoute } from '@angular/router';
 import { finalize, switchMap } from 'rxjs';
 import { SiteUrls } from '../../../../core/navigation/site-urls';
 import { CurrentProfileStateService } from '../../../../core/states/current-profile/current-profile-state.service';
+import { slugify } from '../../../../core/utils/string.utils';
 import { BreadcrumbItem } from '../../../../layout/breadcrumb/breadcrumb-item.model';
 import { PageHeader } from '../../../../layout/page-header/page-header';
 import { PageLayout } from '../../../../layout/page-layout/page-layout';
@@ -44,6 +46,7 @@ export class Update implements OnInit {
   private readonly userProfilesApiService = inject(UserProfilesApiService);
   private readonly currentProfileStateService = inject(CurrentProfileStateService);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly profile = this.currentProfileStateService.state.profile;
 
@@ -116,6 +119,25 @@ export class Update implements OnInit {
       ],
       bio: [this.profile()?.bio, [Validators.maxLength(500)]],
       avatarUrl: [this.profile()?.avatarUrl, []],
+    });
+
+    this.initializeSlugSync();
+  }
+
+  private initializeSlugSync(): void {
+    if (this.currentProfileStateService.state.hasProfile()) {
+      return;
+    }
+
+    const nicknameControl = this.formState.form.controls['nickname'];
+    const slugControl = this.formState.form.controls['slug'];
+
+    nicknameControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((nickname) => {
+      const slug = slugify(nickname ?? '');
+
+      slugControl.setValue(slug, {
+        emitEvent: false,
+      });
     });
   }
 }
