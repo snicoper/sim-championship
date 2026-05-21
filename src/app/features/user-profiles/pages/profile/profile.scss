@@ -50,9 +50,10 @@
         place-items: center;
         font-size: 2rem;
         font-weight: 700;
-        background: var(--mat-sys-primary-container);
-        color: var(--mat-sys-on-primary-container);
         flex: 0 0 auto;
+
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
       }
 
       .public-profile-info {

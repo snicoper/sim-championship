@@ -29,34 +29,26 @@
   }
 
   &.alert-success {
-    border-color: color-mix(in srgb, var(--mat-extended-success-color-container) 75%, white);
-
-    background-color: var(--mat-extended-success-color-container);
-
-    color: var(--mat-extended-success-on-color-container);
+    border-color: color-mix(in srgb, var(--md-extended-color-success-color-container) 75%, white);
+    background-color: var(--md-extended-color-success-color-container);
+    color: var(--md-extended-color-success-on-color-container);
   }
 
   &.alert-info {
-    border-color: color-mix(in srgb, var(--mat-extended-info-color-container) 75%, white);
-
-    background-color: var(--mat-extended-info-color-container);
-
-    color: var(--mat-extended-info-on-color-container);
+    border-color: color-mix(in srgb, var(--md-extended-color-info-color-container) 75%, white);
+    background-color: var(--md-extended-color-info-color-container);
+    color: var(--md-extended-color-info-on-color-container);
   }
 
   &.alert-warning {
-    border-color: color-mix(in srgb, var(--mat-extended-warning-color-container) 75%, white);
-
-    background-color: var(--mat-extended-warning-color-container);
-
-    color: var(--mat-extended-warning-on-color-container);
+    border-color: color-mix(in srgb, var(--md-extended-color-warning-color-container) 75%, white);
+    background-color: var(--md-extended-color-warning-color-container);
+    color: var(--md-extended-color-warning-on-color-container);
   }
 
   &.alert-error {
-    border-color: color-mix(in srgb, var(--mat-error-container) 75%, white);
-
-    background-color: var(--mat-error-container);
-
-    color: var(--mat-on-error-container);
+    border-color: color-mix(in srgb, var(--md-sys-color-error-container) 75%, white);
+    background-color: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
   }
 }

@@ -6,7 +6,7 @@
     </mat-card-header>
 
     <mat-card-content>
-      <form class="login-form" [formGroup]="formState.form" (ngSubmit)="handleSubmit()">
+      <form class="form-layout login-form" [formGroup]="formState.form" (ngSubmit)="handleSubmit()">
         <vrm-non-field-errors class="mb-2" [formState]="formState" />
 
         @if (isEmailNotVerifiedError()) {
@@ -19,6 +19,7 @@
         }
 
         <vrm-form-input
+          class="form-row"
           formControlName="email"
           fieldName="email"
           labelKey="auth.login.email"
@@ -29,6 +30,7 @@
         />
 
         <vrm-form-input
+          class="form-row"
           formControlName="password"
           fieldName="password"
           labelKey="auth.login.password"

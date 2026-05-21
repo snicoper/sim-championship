@@ -105,6 +105,7 @@
       "country": "Country",
       "bio": "Bio",
       "avatarUrl": "Avatar URL",
+      "slugHint": "Changing your slug will change your public profile URL.",
       "publicProfile": {
         "title": "Public Profile",
         "firstName": "First Name",
@@ -116,6 +117,7 @@
     "required": "{{field}} is required",
     "email": "{{field}} is not valid",
     "minlength": "{{field}} must be at least {{requiredLength}} characters",
-    "passwordMismatch": "Passwords do not match"
+    "passwordMismatch": "Passwords do not match",
+    "slug": "{{field}} can only contain lowercase letters, numbers and hyphens"
   }
 }

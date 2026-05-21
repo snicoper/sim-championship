@@ -1,9 +1,12 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute } from '@angular/router';
+import { finalize, switchMap } from 'rxjs';
 import { SiteUrls } from '../../../../core/navigation/site-urls';
+import { CurrentProfileStateService } from '../../../../core/states/current-profile/current-profile-state.service';
 import { BreadcrumbItem } from '../../../../layout/breadcrumb/breadcrumb-item.model';
 import { PageHeader } from '../../../../layout/page-header/page-header';
 import { PageLayout } from '../../../../layout/page-layout/page-layout';
@@ -11,10 +14,13 @@ import { BtnLoading } from '../../../../shared/components/buttons/btn-loading/bt
 import { NonFieldErrors } from '../../../../shared/forms/errors/non-field-errors/non-field-errors';
 import { FormIconPosition } from '../../../../shared/forms/form-icon-position.enum';
 import { FormState } from '../../../../shared/forms/form-state.model';
-import { createFormState } from '../../../../shared/forms/form-utils';
+import { createFormState, resetFormState } from '../../../../shared/forms/form-utils';
 import { CountrySelect } from '../../../../shared/forms/inputs/country-select/country-select';
 import { FormInput } from '../../../../shared/forms/inputs/form-input/form-input';
 import { FormInputType } from '../../../../shared/forms/inputs/form-input/form-input.type';
+import { slugValidator } from '../../../../shared/forms/validators/slug-validator';
+import { UserProfilesApiService } from '../../services/user-profiles-api.service';
+import { UpdateRequest } from './update.request';
 
 @Component({
   selector: 'vrm-update',
@@ -35,7 +41,11 @@ import { FormInputType } from '../../../../shared/forms/inputs/form-input/form-i
 })
 export class Update implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly userProfilesApiService = inject(UserProfilesApiService);
+  private readonly currentProfileStateService = inject(CurrentProfileStateService);
   private readonly route = inject(ActivatedRoute);
+
+  protected readonly profile = this.currentProfileStateService.state.profile;
 
   protected readonly formState: FormState = createFormState(this.fb.nonNullable.group({}));
   protected readonly formInputTypes = FormInputType;
@@ -57,6 +67,22 @@ export class Update implements OnInit {
     }
 
     this.formState.isLoading.set(true);
+    const updateRequest: UpdateRequest = this.formState.form.getRawValue();
+
+    this.userProfilesApiService
+      .update(updateRequest)
+      .pipe(
+        switchMap(() => this.currentProfileStateService.load()),
+        finalize(() => this.formState.isLoading.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          resetFormState(this.formState.form);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.formState.problemDetails.set(error.error);
+        },
+      });
   }
 
   private buildBreadcrumbItems(): BreadcrumbItem[] {
@@ -75,12 +101,12 @@ export class Update implements OnInit {
 
   private buildForm(): void {
     this.formState.form = this.fb.nonNullable.group({
-      nickname: ['', [Validators.required, Validators.maxLength(20)]],
-      slug: ['', [Validators.required]],
-      firstName: ['', [Validators.maxLength(50)]],
-      lastName: ['', [Validators.maxLength(50)]],
+      nickname: [this.profile()?.nickname, [Validators.required, Validators.maxLength(20)]],
+      slug: [this.profile()?.slug, [Validators.required, slugValidator()]],
+      firstName: [this.profile()?.firstName, [Validators.maxLength(50)]],
+      lastName: [this.profile()?.lastName, [Validators.maxLength(50)]],
       country: [
-        '',
+        this.profile()?.country,
         [
           Validators.required,
           Validators.minLength(2),
@@ -88,8 +114,8 @@ export class Update implements OnInit {
           Validators.pattern(/^[A-Z]{2}$/),
         ],
       ],
-      bio: ['', [Validators.maxLength(500)]],
-      avatarUrl: [''],
+      bio: [this.profile()?.bio, [Validators.maxLength(500)]],
+      avatarUrl: [this.profile()?.avatarUrl, []],
     });
   }
 }

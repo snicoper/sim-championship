@@ -5,12 +5,17 @@
     [breadcrumbItems]="breadcrumbItems"
   />
 
-  <mat-card>
+  <mat-card class="update-card">
     <mat-card-content>
-      <form class="login-form" [formGroup]="formState.form" (ngSubmit)="handleSubmit()">
+      <form
+        class="form-layout update-form"
+        [formGroup]="formState.form"
+        (ngSubmit)="handleSubmit()"
+      >
         <vrm-non-field-errors class="mb-2" [formState]="formState" />
 
         <vrm-form-input
+          class="form-row"
           formControlName="nickname"
           fieldName="nickname"
           labelKey="userProfiles.update.nickname"
@@ -18,20 +23,25 @@
         />
 
         <vrm-form-input
+          class="form-row mb-3"
           formControlName="slug"
           fieldName="slug"
           labelKey="userProfiles.update.slug"
+          hintKey="userProfiles.update.slugHint"
+          hintType="warning"
           [formState]="formState"
         />
 
         <vrm-form-input
+          class="form-row"
           formControlName="firstName"
-          [formState]="formState"
           fieldName="firstName"
           labelKey="userProfiles.update.firstName"
+          [formState]="formState"
         />
 
         <vrm-form-input
+          class="form-row"
           formControlName="lastName"
           fieldName="lastName"
           labelKey="userProfiles.update.lastName"
@@ -39,13 +49,15 @@
         />
 
         <vrm-country-select
+          class="form-row"
           formControlName="country"
-          [formState]="formState"
           fieldName="country"
           labelKey="userProfiles.update.country"
+          [formState]="formState"
         />
 
         <vrm-form-input
+          class="form-row"
           formControlName="avatarUrl"
           fieldName="avatarUrl"
           labelKey="userProfiles.update.avatarUrl"

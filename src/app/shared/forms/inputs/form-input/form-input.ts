@@ -32,6 +32,7 @@ export class FormInput implements ControlValueAccessor {
   readonly formInputType = input(FormInputType.Text);
   readonly icon = input('');
   readonly formIconPosition = input(FormIconPosition.prefix);
+  readonly hintKey = input('');
 
   protected readonly value = signal('');
   protected readonly isDisabled = signal(false);

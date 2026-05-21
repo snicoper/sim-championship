@@ -34,7 +34,7 @@ body {
  * Links.
  */
 a {
-  color: var(--mat-sys-primary);
+  color: var(--md-sys-color-primary);
   text-decoration: none;
   cursor: pointer;
 
@@ -44,7 +44,7 @@ a {
 
   &:hover {
     opacity: 0.85;
-    color: var(--mat-sys-primary-fixed);
+    color: var(--md-sys-color-primary-fixed);
   }
 
   &:active {

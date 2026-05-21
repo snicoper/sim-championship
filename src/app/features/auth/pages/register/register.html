@@ -6,10 +6,15 @@
     </mat-card-header>
 
     <mat-card-content>
-      <form class="register-form" [formGroup]="formState.form" (ngSubmit)="handleSubmit()">
+      <form
+        class="form-layout register-form"
+        [formGroup]="formState.form"
+        (ngSubmit)="handleSubmit()"
+      >
         <vrm-non-field-errors class="mb-2" [formState]="formState" />
 
         <vrm-form-input
+          class="form-row"
           formControlName="email"
           fieldName="email"
           labelKey="auth.register.email"
@@ -20,6 +25,7 @@
         />
 
         <vrm-form-input
+          class="form-row"
           formControlName="password"
           fieldName="password"
           labelKey="auth.register.password"
@@ -30,6 +36,7 @@
         />
 
         <vrm-form-input
+          class="form-row"
           formControlName="confirmPassword"
           fieldName="confirmPassword"
           labelKey="auth.register.confirmPassword"

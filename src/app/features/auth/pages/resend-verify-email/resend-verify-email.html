@@ -7,11 +7,12 @@
 
     <mat-card-content>
       <form
-        class="resend-verify-email-form"
+        class="form-layout resend-verify-email-form"
         [formGroup]="formState.form"
         (ngSubmit)="handleSubmit()"
       >
         <vrm-form-input
+          class="form-row"
           formControlName="email"
           fieldName="email"
           labelKey="auth.resendVerifyEmail.email"

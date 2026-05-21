@@ -13,6 +13,6 @@ export const ApiUrls = {
   userProfiles: {
     me: '/user-profiles/me',
     getBySlug: '/user-profiles',
-    update: '/user-profiles/update',
+    update: '/user-profiles',
   },
 } as const;

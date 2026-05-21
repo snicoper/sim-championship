@@ -19,4 +19,17 @@
   }
 </mat-form-field>
 
-<vrm-field-error [formState]="formState()" [fieldName]="fieldName()" [labelKey]="labelKey()" />
+<div class="field-subscript">
+  @if (hintKey()) {
+    <div class="field-hint">
+      {{ hintKey() | translate }}
+    </div>
+  }
+
+  <vrm-field-error
+    class="field-error"
+    [formState]="formState()"
+    [fieldName]="fieldName()"
+    [labelKey]="labelKey()"
+  />
+</div>
