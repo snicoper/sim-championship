@@ -7,9 +7,9 @@ import { buildApiUrl } from '../../../core/navigation/url.utils';
 import { ForgotPasswordRequest } from '../pages/forgot-password/forgot-password.request';
 import { RegisterRequest } from '../pages/register/register.request';
 import { RegisterResponse } from '../pages/register/register.response';
-import { ResendVerifyEmail } from '../pages/resend-verify-email/resend-verify-email';
-import { VerifyEmailRequest } from '../pages/verify-email/verify-email.request';
+import { ResendVerifyEmailRequest } from '../pages/resend-verify-email/resend-verify-email.request';
 import { ResetPasswordRequest } from '../pages/reset-password/reset-password.request';
+import { VerifyEmailRequest } from '../pages/verify-email/verify-email.request';
 
 @Injectable({
   providedIn: 'root',
@@ -30,10 +30,10 @@ export class AuthApiService extends ApiBaseService {
   }
 
   /** Resend a verification email to a user. */
-  resendVerifyEmail(request: ResendVerifyEmail): Observable<NoContent> {
+  resendVerifyEmail(request: ResendVerifyEmailRequest): Observable<NoContent> {
     const endpoint = buildApiUrl(ApiUrls.auth.resendVerifyEmail);
 
-    return this.post<ResendVerifyEmail, NoContent>(request, endpoint);
+    return this.post<ResendVerifyEmailRequest, NoContent>(request, endpoint);
   }
 
   /** Forgot password */

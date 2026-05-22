@@ -14,9 +14,9 @@ import { FormState } from '../../../../shared/forms/form-state.model';
 import { createFormState, resetFormState } from '../../../../shared/forms/form-utils';
 import { FormInput } from '../../../../shared/forms/inputs/form-input/form-input';
 import { FormInputType } from '../../../../shared/forms/inputs/form-input/form-input.type';
+import { emailValidator } from '../../../../shared/forms/validators/email.validator';
 import { AuthApiService } from '../../services/auth-api.service';
 import { ForgotPasswordRequest } from './forgot-password.request';
-import { emailValidator } from '../../../../shared/forms/validators/email.validator';
 
 @Component({
   selector: 'vrm-forgot-password',
@@ -51,8 +51,18 @@ export class ForgotPassword implements OnInit {
       return;
     }
 
-    this.formState.isLoading.set(true);
     const forgotPasswordRequest: ForgotPasswordRequest = this.formState.form.getRawValue();
+    this.forgotPassword(forgotPasswordRequest);
+  }
+
+  protected buildForm(): void {
+    this.formState.form = this.fb.nonNullable.group({
+      email: ['', [Validators.required, emailValidator()]],
+    });
+  }
+
+  private forgotPassword(forgotPasswordRequest: ForgotPasswordRequest): void {
+    this.formState.isLoading.set(true);
 
     this.authApiService
       .forgotPassword(forgotPasswordRequest)
@@ -69,11 +79,5 @@ export class ForgotPassword implements OnInit {
           this.snackBarService.error('Failed to send password reset instructions.');
         },
       });
-  }
-
-  protected buildForm(): void {
-    this.formState.form = this.fb.nonNullable.group({
-      email: ['', [Validators.required, emailValidator()]],
-    });
   }
 }

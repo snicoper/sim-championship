@@ -51,8 +51,25 @@ export class ResetPassword implements OnInit {
       return;
     }
 
-    this.formState.isLoading.set(true);
     const resetPasswordRequest: ResetPasswordRequest = this.formState.form.getRawValue();
+    this.resetPassword(resetPasswordRequest);
+  }
+
+  private buildForm(): void {
+    this.formState.form = this.fb.nonNullable.group(
+      {
+        password: ['', [Validators.required, Validators.minLength(8)]],
+        confirmPassword: ['', [Validators.required]],
+      },
+      {
+        validators: [passwordMustMatchValidator('password', 'confirmPassword')],
+      },
+    );
+  }
+
+  private resetPassword(resetPasswordRequest: ResetPasswordRequest): void {
+    this.formState.isLoading.set(true);
+
     resetPasswordRequest.token = this.route.snapshot.queryParamMap.get('token') ?? '';
 
     if (!resetPasswordRequest.token) {
@@ -74,17 +91,5 @@ export class ResetPassword implements OnInit {
           this.snackBarService.error('Invalid or expired token');
         },
       });
-  }
-
-  private buildForm(): void {
-    this.formState.form = this.fb.nonNullable.group(
-      {
-        password: ['', [Validators.required, Validators.minLength(8)]],
-        confirmPassword: ['', [Validators.required]],
-      },
-      {
-        validators: [passwordMustMatchValidator('password', 'confirmPassword')],
-      },
-    );
   }
 }

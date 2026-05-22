@@ -58,20 +58,8 @@ export class Register implements OnInit {
       return;
     }
 
-    this.formState.isLoading.set(true);
     const registerRequest: RegisterRequest = this.formState.form.getRawValue();
-
-    this.authApiService
-      .register(registerRequest)
-      .pipe(finalize(() => this.formState.isLoading.set(false)))
-      .subscribe({
-        next: () => {
-          resetFormState(this.formState.form);
-        },
-        error: (error: HttpErrorResponse) => {
-          this.formState.problemDetails.set(error.error);
-        },
-      });
+    this.register(registerRequest);
   }
 
   private buildForm(): void {
@@ -85,5 +73,21 @@ export class Register implements OnInit {
         validators: [passwordMustMatchValidator('password', 'confirmPassword')],
       },
     );
+  }
+
+  private register(registerRequest: RegisterRequest): void {
+    this.formState.isLoading.set(true);
+
+    this.authApiService
+      .register(registerRequest)
+      .pipe(finalize(() => this.formState.isLoading.set(false)))
+      .subscribe({
+        next: () => {
+          resetFormState(this.formState.form);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.formState.problemDetails.set(error.error);
+        },
+      });
   }
 }

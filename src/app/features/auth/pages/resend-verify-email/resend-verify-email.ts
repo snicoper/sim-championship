@@ -16,6 +16,7 @@ import { FormInput } from '../../../../shared/forms/inputs/form-input/form-input
 import { FormInputType } from '../../../../shared/forms/inputs/form-input/form-input.type';
 import { emailValidator } from '../../../../shared/forms/validators/email.validator';
 import { AuthApiService } from '../../services/auth-api.service';
+import { ResendVerifyEmailRequest } from './resend-verify-email.request';
 
 @Component({
   selector: 'vrm-resend-verify-email',
@@ -49,8 +50,18 @@ export class ResendVerifyEmail implements OnInit {
       return;
     }
 
+    const resendVerifyEmailRequest: ResendVerifyEmailRequest = this.formState.form.getRawValue();
+    this.resendVerifyEmail(resendVerifyEmailRequest);
+  }
+
+  private buildForm(): void {
+    this.formState.form = this.fb.nonNullable.group({
+      email: ['', [Validators.required, emailValidator()]],
+    });
+  }
+
+  private resendVerifyEmail(resendVerifyEmailRequest: ResendVerifyEmailRequest): void {
     this.formState.isLoading.set(true);
-    const resendVerifyEmailRequest = this.formState.form.getRawValue();
 
     this.authApiService
       .resendVerifyEmail(resendVerifyEmailRequest)
@@ -67,11 +78,5 @@ export class ResendVerifyEmail implements OnInit {
           this.formState.problemDetails.set(error.error);
         },
       });
-  }
-
-  private buildForm(): void {
-    this.formState.form = this.fb.nonNullable.group({
-      email: ['', [Validators.required, emailValidator()]],
-    });
   }
 }

@@ -63,9 +63,19 @@ export class Login implements OnInit {
       return;
     }
 
-    this.formState.isLoading.set(true);
     const loginRequest: LoginRequest = this.formState.form.getRawValue();
+    this.login(loginRequest);
+  }
 
+  private buildForm(): void {
+    this.formState.form = this.fb.nonNullable.group({
+      email: ['', [Validators.required, emailValidator()]],
+      password: ['', [Validators.required]],
+    });
+  }
+
+  private login(loginRequest: LoginRequest): void {
+    this.formState.isLoading.set(true);
     this.authService
       .login(loginRequest)
       .pipe(finalize(() => this.formState.isLoading.set(false)))
@@ -78,12 +88,5 @@ export class Login implements OnInit {
           this.formState.problemDetails.set(error.error);
         },
       });
-  }
-
-  private buildForm(): void {
-    this.formState.form = this.fb.nonNullable.group({
-      email: ['', [Validators.required, emailValidator()]],
-      password: ['', [Validators.required]],
-    });
   }
 }

@@ -40,6 +40,10 @@ export class VerifyEmail implements OnInit {
       token: token,
     };
 
+    this.verifyEmail(verifyEmailRequest);
+  }
+
+  private verifyEmail(verifyEmailRequest: VerifyEmailRequest): void {
     this.loadingSignal.set(true);
 
     this.authApiService
