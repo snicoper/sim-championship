@@ -90,6 +90,12 @@ export class FieldError {
       });
     }
 
+    if (control.hasError('slugUnavailable')) {
+      return this.translate.instant('validation.slugUnavailable', {
+        field: this.translate.instant(this.labelKey()),
+      });
+    }
+
     return null;
   }
 }

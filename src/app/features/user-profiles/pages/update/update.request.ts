@@ -5,5 +5,4 @@ export interface UpdateRequest {
   lastName?: string;
   country?: string;
   bio?: string;
-  avatarUrl?: string;
 }

@@ -14,8 +14,14 @@
 
   @if (icon() && formIconPosition() === iconPositions.prefix) {
     <mat-icon matPrefix>{{ icon() }}</mat-icon>
-  } @else if (icon() && formIconPosition() === iconPositions.suffix) {
+  }
+
+  @if (icon() && formIconPosition() === iconPositions.suffix) {
     <mat-icon matSuffix>{{ icon() }}</mat-icon>
+  }
+
+  @if (isLoading()) {
+    <mat-spinner matSuffix diameter="18" />
   }
 </mat-form-field>
 

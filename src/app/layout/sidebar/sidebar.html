@@ -7,7 +7,9 @@
 
       <div class="profile-info">
         <h3>
-          <span class="fi fi-{{ currentProfile()?.country | countryFlag }}"> </span>
+          @if (hasProfile()) {
+            <span class="fi fi-{{ currentProfile()?.country | countryFlag }}"> </span>
+          }
           {{ displayName() }}
         </h3>
         <span>{{ currentUser()?.email }}</span>

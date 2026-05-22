@@ -4,6 +4,7 @@ import { ApiBaseService } from '../../../core/http/api-base.service';
 import { NoContent } from '../../../core/http/no-content.type';
 import { ApiUrls } from '../../../core/navigation/api-urls';
 import { buildApiUrl } from '../../../core/navigation/url.utils';
+import { SlugAvailabilityResponse } from '../pages/update/slug-availability.response';
 import { UpdateRequest } from '../pages/update/update.request';
 
 @Injectable({
@@ -15,5 +16,12 @@ export class UserProfilesApiService extends ApiBaseService {
     const endpoint = buildApiUrl(ApiUrls.userProfiles.update);
 
     return this.put<UpdateRequest, NoContent>(request, endpoint);
+  }
+
+  /** Get a slug availability. */
+  slugAvailability(slug: string): Observable<SlugAvailabilityResponse> {
+    const endpoint = buildApiUrl(ApiUrls.userProfiles.slugAvailability, { slug });
+
+    return this.get<SlugAvailabilityResponse>(endpoint);
   }
 }

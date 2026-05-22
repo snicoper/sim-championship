@@ -14,5 +14,6 @@ export const ApiUrls = {
     me: '/user-profiles/me',
     getBySlug: '/user-profiles',
     update: '/user-profiles',
+    slugAvailability: '/user-profiles/slug-availability/{slug}',
   },
 } as const;

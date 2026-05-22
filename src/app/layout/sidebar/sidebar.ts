@@ -38,4 +38,5 @@ export class Sidebar {
   protected readonly sidebarState = this.layoutService.state.sidebar;
   protected readonly currentUser = this.authService.state.user;
   protected readonly currentProfile = this.currentProfileStateService.state.profile;
+  protected readonly hasProfile = this.currentProfileStateService.state.hasProfile;
 }

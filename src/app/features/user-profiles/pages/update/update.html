@@ -30,6 +30,7 @@
           hintKey="userProfiles.update.slugHint"
           icon="alternate_email"
           [formState]="formState"
+          [isLoading]="isCheckingSlug"
           [formIconPosition]="iconPositions.prefix"
         />
 
@@ -57,17 +58,10 @@
           [formState]="formState"
         />
 
-        <vrm-form-input
-          class="form-row"
-          formControlName="avatarUrl"
-          fieldName="avatarUrl"
-          labelKey="userProfiles.update.avatarUrl"
-          [formState]="formState"
-        />
-
         <vrm-btn-loading
           styles="full-width"
           btnKey="auth.login.submit"
+          [disabled]="formState.form.invalid || isCheckingSlug"
           [isLoading]="formState.isLoading()"
         />
       </form>

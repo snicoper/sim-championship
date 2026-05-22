@@ -118,6 +118,7 @@
     "email": "{{field}} is not valid",
     "minlength": "{{field}} must be at least {{requiredLength}} characters",
     "passwordMismatch": "Passwords do not match",
-    "slug": "{{field}} can only contain lowercase letters, numbers and hyphens"
+    "slug": "{{field}} can only contain lowercase letters, numbers and hyphens",
+    "slugUnavailable": "This slug is already taken"
   }
 }

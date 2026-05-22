@@ -9,10 +9,19 @@ import { FieldError } from '../../errors/field-error/field-error';
 import { FormIconPosition } from '../../form-icon-position.enum';
 import { FormState } from '../../form-state.model';
 import { FormInputType } from './form-input.type';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'vrm-form-input',
-  imports: [FormsModule, MatFormFieldModule, TranslatePipe, MatInputModule, MatIcon, FieldError],
+  imports: [
+    FormsModule,
+    MatFormFieldModule,
+    TranslatePipe,
+    MatInputModule,
+    MatIcon,
+    MatProgressSpinnerModule,
+    FieldError,
+  ],
   templateUrl: './form-input.html',
   styleUrl: './form-input.scss',
   providers: [
@@ -33,6 +42,7 @@ export class FormInput implements ControlValueAccessor {
   readonly icon = input('');
   readonly formIconPosition = input(FormIconPosition.prefix);
   readonly hintKey = input('');
+  readonly isLoading = input(false);
 
   protected readonly value = signal('');
   protected readonly isDisabled = signal(false);

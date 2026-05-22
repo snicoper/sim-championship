@@ -1,12 +1,20 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { ActivatedRoute } from '@angular/router';
-import { finalize, switchMap } from 'rxjs';
+import { Router } from '@angular/router';
+import { debounceTime, distinctUntilChanged, filter, finalize, map, switchMap, tap } from 'rxjs';
 import { SiteUrls } from '../../../../core/navigation/site-urls';
+import { SnackBarService } from '../../../../core/services/snackbar.service';
 import { CurrentProfileStateService } from '../../../../core/states/current-profile/current-profile-state.service';
 import { slugify } from '../../../../core/utils/string.utils';
 import { BreadcrumbItem } from '../../../../layout/breadcrumb/breadcrumb-item.model';
@@ -45,16 +53,19 @@ export class Update implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly userProfilesApiService = inject(UserProfilesApiService);
   private readonly currentProfileStateService = inject(CurrentProfileStateService);
-  private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  private readonly snackBarService = inject(SnackBarService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   protected readonly profile = this.currentProfileStateService.state.profile;
-
   protected readonly formState: FormState = createFormState(this.fb.nonNullable.group({}));
   protected readonly formInputTypes = FormInputType;
   protected readonly iconPositions = FormIconPosition;
   protected readonly siteUrls = SiteUrls;
   protected readonly breadcrumbItems = this.buildBreadcrumbItems();
+
+  protected isCheckingSlug = false;
 
   ngOnInit(): void {
     this.buildForm();
@@ -69,23 +80,8 @@ export class Update implements OnInit {
       return;
     }
 
-    this.formState.isLoading.set(true);
     const updateRequest: UpdateRequest = this.formState.form.getRawValue();
-
-    this.userProfilesApiService
-      .update(updateRequest)
-      .pipe(
-        switchMap(() => this.currentProfileStateService.load()),
-        finalize(() => this.formState.isLoading.set(false)),
-      )
-      .subscribe({
-        next: () => {
-          resetFormState(this.formState.form);
-        },
-        error: (error: HttpErrorResponse) => {
-          this.formState.problemDetails.set(error.error);
-        },
-      });
+    this.update(updateRequest);
   }
 
   private buildBreadcrumbItems(): BreadcrumbItem[] {
@@ -105,7 +101,13 @@ export class Update implements OnInit {
   private buildForm(): void {
     this.formState.form = this.fb.nonNullable.group({
       nickname: [this.profile()?.nickname, [Validators.required, Validators.maxLength(20)]],
-      slug: [this.profile()?.slug, [Validators.required, slugValidator()]],
+      slug: [
+        this.profile()?.slug,
+        {
+          validators: [Validators.required, slugValidator()],
+          updateOn: 'change',
+        },
+      ],
       firstName: [this.profile()?.firstName, [Validators.maxLength(50)]],
       lastName: [this.profile()?.lastName, [Validators.maxLength(50)]],
       country: [
@@ -118,10 +120,10 @@ export class Update implements OnInit {
         ],
       ],
       bio: [this.profile()?.bio, [Validators.maxLength(500)]],
-      avatarUrl: [this.profile()?.avatarUrl, []],
     });
 
     this.initializeSlugSync();
+    this.initializeSlugAvailabilityCheck();
   }
 
   private initializeSlugSync(): void {
@@ -135,9 +137,81 @@ export class Update implements OnInit {
     nicknameControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((nickname) => {
       const slug = slugify(nickname ?? '');
 
-      slugControl.setValue(slug, {
-        emitEvent: false,
-      });
+      slugControl.setValue(slug, { emitEvent: true });
+      slugControl.markAsTouched();
+      slugControl.updateValueAndValidity({ emitEvent: true });
+
+      this.cdr.markForCheck();
     });
+  }
+
+  private initializeSlugAvailabilityCheck(): void {
+    const slugControl = this.formState.form.controls['slug'];
+
+    slugControl.valueChanges
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged(),
+        tap(() => {
+          this.removeSlugUnavailableError(slugControl);
+        }),
+        filter((slug): slug is string => !!slug && slugControl.valid),
+        tap(() => {
+          this.isCheckingSlug = true;
+          this.cdr.markForCheck();
+        }),
+        switchMap((slug) =>
+          this.userProfilesApiService
+            .slugAvailability(slug)
+            .pipe(map((response) => ({ slug, response }))),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ slug, response }) => {
+        if (slug !== slugControl.value) {
+          return;
+        }
+
+        this.isCheckingSlug = false;
+
+        if (!response.isAvailable) {
+          slugControl.setErrors({
+            ...slugControl.errors,
+            slugUnavailable: true,
+          });
+        }
+
+        this.cdr.markForCheck();
+      });
+  }
+
+  private removeSlugUnavailableError(slugControl: typeof this.formState.form.controls.slug): void {
+    if (!slugControl.hasError('slugUnavailable')) {
+      return;
+    }
+
+    const { slugUnavailable: _, ...errors } = slugControl.errors ?? {};
+    slugControl.setErrors(Object.keys(errors).length ? errors : null);
+  }
+
+  private update(updateRequest: UpdateRequest): void {
+    this.formState.isLoading.set(true);
+
+    this.userProfilesApiService
+      .update(updateRequest)
+      .pipe(
+        switchMap(() => this.currentProfileStateService.load()),
+        finalize(() => this.formState.isLoading.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          resetFormState(this.formState.form);
+          this.snackBarService.success('Your profile has been updated.');
+          this.router.navigate([SiteUrls.userProfiles.profile]);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.formState.problemDetails.set(error.error);
+        },
+      });
   }
 }
